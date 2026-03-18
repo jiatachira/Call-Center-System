@@ -15,12 +15,13 @@ class ContactCard(ctk.CTkFrame):
         "Line Disconnected": "#343a40" # Very Dark
     }
 
-    def __init__(self, master, contact_data: Dict[str, Any], save_callback: Callable, edit_callback: Callable, **kwargs):
+    def __init__(self, master, contact_data: Dict[str, Any], save_callback: Callable, edit_callback: Callable, next_callback: Callable, **kwargs):
         super().__init__(master, **kwargs)
         
         self.contact_data = contact_data
         self.save_callback = save_callback
         self.edit_callback = edit_callback
+        self.next_callback = next_callback
         
         # Extract existing status and comment dynamically from the database fetch
         self.primary_status = contact_data.get('Primary_Status') or ""
@@ -179,58 +180,51 @@ class ContactCard(ctk.CTkFrame):
             self.details_lbl.configure(text_color="gray")
 
     def _enter_edit_mode(self):
-        """Swaps display labels for entry fields."""
-        # Hide display frame
-        self.info_frame_display.pack_forget()
+        """Swaps display labels for entry fields inline."""
+        # Hide the original Display widgets explicitly
+        self.name_lbl.grid_forget()
+        self.contact1_lbl.grid_forget()
+        self.details_lbl.grid_forget()
+        self.btn_edit.grid_forget()
 
-        # Build / Show Edit Frame
-        for widget in self.info_frame_edit.winfo_children():
-            widget.destroy()
+        # Create and display Entry widgets in place
+        self.edit_widgets = []
+        
+        self.entry_name = ctk.CTkEntry(self.info_frame_display, width=150, placeholder_text="Name")
+        self.entry_name.grid(row=0, column=0, sticky="w", padx=(0, 10), pady=2)
+        self.entry_name.insert(0, self.contact_data.get('Name') or '')
+        self.edit_widgets.append(self.entry_name)
+        
+        self.entry_nic = ctk.CTkEntry(self.info_frame_display, width=150, placeholder_text="NIC")
+        self.entry_nic.grid(row=0, column=1, sticky="w", padx=(0, 10), pady=2)
+        self.entry_nic.insert(0, self.contact_data.get('NIC') or '')
+        self.edit_widgets.append(self.entry_nic)
+        
+        self.entry_c1 = ctk.CTkEntry(self.info_frame_display, width=150, placeholder_text="Contact 1")
+        self.entry_c1.grid(row=1, column=0, sticky="w", padx=(0, 10), pady=2)
+        self.entry_c1.insert(0, self.contact_data.get('Contact_No_1') or '')
+        self.edit_widgets.append(self.entry_c1)
+        
+        self.entry_c2 = ctk.CTkEntry(self.info_frame_display, width=150, placeholder_text="Contact 2")
+        self.entry_c2.grid(row=1, column=1, sticky="w", padx=(0, 10), pady=2)
+        self.entry_c2.insert(0, self.contact_data.get('Contact_No_2') or '')
+        self.edit_widgets.append(self.entry_c2)
+        
+        self.entry_wa = ctk.CTkEntry(self.info_frame_display, width=150, placeholder_text="WhatsApp No")
+        self.entry_wa.grid(row=2, column=0, sticky="w", padx=(0, 10), pady=2)
+        self.entry_wa.insert(0, self.contact_data.get('WhatsApp_No') or '')
+        self.edit_widgets.append(self.entry_wa)
 
-        self.info_frame_edit.pack(fill="x", padx=10, pady=5, before=self.comment_frame)
-        self.info_frame_edit.grid_columnconfigure(1, weight=1)
-
-        # Name Input
-        ctk.CTkLabel(self.info_frame_edit, text="Name:", font=ctk.CTkFont(size=14, weight="bold")).grid(row=0, column=0, sticky="w", padx=(0,10), pady=2)
-        self.entry_name = ctk.CTkEntry(self.info_frame_edit)
-        self.entry_name.grid(row=0, column=1, sticky="w", pady=2)
-        self.entry_name.insert(0, self.contact_data.get('Name', ''))
-
-        # NIC Input
-        ctk.CTkLabel(self.info_frame_edit, text="NIC:", font=ctk.CTkFont(size=14, weight="bold")).grid(row=1, column=0, sticky="w", padx=(0,10), pady=2)
-        self.entry_nic = ctk.CTkEntry(self.info_frame_edit)
-        self.entry_nic.grid(row=1, column=1, sticky="w", pady=2)
-        self.entry_nic.insert(0, self.contact_data.get('NIC', ''))
-
-        # Contact No 1 Input
-        ctk.CTkLabel(self.info_frame_edit, text="Contact No 1:", font=ctk.CTkFont(size=14, weight="bold")).grid(row=0, column=2, sticky="w", padx=10, pady=2)
-        self.entry_c1 = ctk.CTkEntry(self.info_frame_edit)
-        self.entry_c1.grid(row=0, column=3, sticky="w", pady=2)
-        self.entry_c1.insert(0, self.contact_data.get('Contact_No_1', ''))
-
-        # Contact No 2 Input
-        ctk.CTkLabel(self.info_frame_edit, text="Contact No 2:", font=ctk.CTkFont(size=14, weight="bold")).grid(row=1, column=2, sticky="w", padx=10, pady=2)
-        self.entry_c2 = ctk.CTkEntry(self.info_frame_edit)
-        self.entry_c2.grid(row=1, column=3, sticky="w", pady=2)
-        self.entry_c2.insert(0, self.contact_data.get('Contact_No_2', ''))
-
-        # WhatsApp No Input
-        ctk.CTkLabel(self.info_frame_edit, text="WhatsApp No:", font=ctk.CTkFont(size=14, weight="bold")).grid(row=2, column=2, sticky="w", padx=10, pady=2)
-        self.entry_wa = ctk.CTkEntry(self.info_frame_edit)
-        self.entry_wa.grid(row=2, column=3, sticky="w", pady=2)
-        self.entry_wa.insert(0, self.contact_data.get('WhatsApp_No', ''))
-
-        # Action Buttons
-        btn_frame = ctk.CTkFrame(self.info_frame_edit, fg_color="transparent")
-        btn_frame.grid(row=0, column=4, rowspan=3, sticky="e", padx=(20, 0))
-
-        btn_save = ctk.CTkButton(btn_frame, text="Save Changes", width=100, command=self._save_edits, 
-                                 fg_color="#28a745", hover_color="#218838")
-        btn_save.pack(pady=2)
-
-        btn_cancel = ctk.CTkButton(btn_frame, text="Cancel", width=100, command=self._cancel_edits,
-                                   fg_color="#6c757d", hover_color="#5a6268")
-        btn_cancel.pack(pady=2)
+        # Create Action Buttons in place of Edit Info
+        self.btn_save = ctk.CTkButton(self.info_frame_display, text="Save & Next", width=100, 
+                                      command=self._save_edits, fg_color="#2ecc71", hover_color="#27ae60")
+        self.btn_save.grid(row=0, column=2, sticky="e", padx=10, pady=2)
+        self.edit_widgets.append(self.btn_save)
+        
+        self.btn_cancel = ctk.CTkButton(self.info_frame_display, text="Cancel", width=100, 
+                                        command=self._cancel_edits, fg_color="#e74c3c", hover_color="#c0392b")
+        self.btn_cancel.grid(row=1, column=2, sticky="e", padx=10, pady=2)
+        self.edit_widgets.append(self.btn_cancel)
 
     def _save_edits(self):
         new_name = self.entry_name.get()
@@ -239,7 +233,7 @@ class ContactCard(ctk.CTkFrame):
         new_c2 = self.entry_c2.get()
         new_wa = self.entry_wa.get()
         
-        # database.py already uses 'contact_id' internally for bulletproof row targeting.
+        # database.py invokes conn.commit() inside update_contact_details
         success = self.edit_callback(self.contact_data['id'], new_name, new_nic, new_c1, new_c2, new_wa)
         
         if success:
@@ -254,12 +248,25 @@ class ContactCard(ctk.CTkFrame):
             self.contact1_lbl.configure(text=f"📞 {new_c1}")
             self.details_lbl.configure(text=self._format_details_text())
             
-            # Switch back to display mode
+            # Destroy edit widgets and restore display logic
             self._cancel_edits()
+            
+            # Trigger downstream navigation sequentially
+            if hasattr(self, 'next_callback') and callable(self.next_callback):
+                self.next_callback()
         else:
             from tkinter import messagebox
-            messagebox.showerror("Update Failed", "Could not save details. Contact No 1 may already exist in another record.")
+            messagebox.showerror("Update Failed", "Could not save details. Contact No 1 may already exist.")
 
     def _cancel_edits(self):
-        self.info_frame_edit.pack_forget()
-        self.info_frame_display.pack(fill="x", padx=10, pady=5, before=self.comment_frame)
+        # Destroy the CTkEntry widgets and action buttons 
+        if hasattr(self, 'edit_widgets'):
+            for widget in self.edit_widgets:
+                widget.destroy()
+            self.edit_widgets.clear()
+            
+        # Restore the original CTkLabel widgets and the "Edit Info" button
+        self.name_lbl.grid(row=0, column=0, sticky="w", padx=(0, 20))
+        self.contact1_lbl.grid(row=0, column=1, sticky="w")
+        self.btn_edit.grid(row=0, column=2, sticky="e", padx=10)
+        self.details_lbl.grid(row=1, column=0, columnspan=3, sticky="w", pady=(2, 0))

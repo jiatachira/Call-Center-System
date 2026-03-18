@@ -157,7 +157,8 @@ class CallDashboardFrame(ctk.CTkFrame):
         for idx, contact in enumerate(contacts_list):
             card = ContactCard(master=self.scroll_frame, contact_data=contact, 
                                save_callback=self.on_status_save,
-                               edit_callback=self.on_contact_edit)
+                               edit_callback=self.on_contact_edit,
+                               next_callback=self.next_contact)
             card.pack(fill="x", pady=10, padx=10)
             self.card_widgets.append(card)
             
