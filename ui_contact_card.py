@@ -4,15 +4,15 @@ from typing import Callable, Dict, Any
 class ContactCard(ctk.CTkFrame):
     # Centralized Color Configurations for Tier 2 statuses (Full background colors)
     STATUS_COLORS = {
-        "Confirm": "#28a745",          # Green
-        "Reject": "#dc3545",           # Red
-        "Next Session": "#007bff",     # Blue
-        "Wrong Number": "#fd7e14",     # Orange
-        "Call Back": "#6f42c1",        # Purple
-        "No Answer": "#6c757d",        # Gray
-        "Not Responding": "#495057",   # Dark Gray
-        "Call Cut": "#8b4513",         # Brown
-        "Line Disconnected": "#343a40" # Very Dark
+        "Confirm": "#2E7D32",          # Material Green 800
+        "Reject": "#C62828",           # Material Red 800
+        "Next Session": "#1565C0",     # Material Blue 800
+        "Wrong Number": "#E65100",     # Material Orange 900
+        "Call Back": "#6A1B9A",        # Material Purple 800
+        "No Answer": "#616161",        # Material Grey 700
+        "Not Responding": "#37474F",   # Material Blue Grey 800
+        "Call Cut": "#4E342E",         # Material Brown 800
+        "Line Disconnected": "#212121" # Material Grey 900
     }
 
     def __init__(self, master, contact_data: Dict[str, Any], save_callback: Callable, edit_callback: Callable, next_callback: Callable, **kwargs):
@@ -51,7 +51,7 @@ class ContactCard(ctk.CTkFrame):
         
         # Edit Info Button
         self.btn_edit = ctk.CTkButton(self.info_frame_display, text="Edit Info", width=80,
-                                      command=self._enter_edit_mode, fg_color="#ffc107", text_color="black", hover_color="#e0a800")
+                                      command=self._enter_edit_mode, fg_color="#F57F17", text_color="white", hover_color="#F9A825") # Yellow 800/900
         self.btn_edit.grid(row=0, column=2, sticky="e", padx=10)
         
         # Other details label
@@ -113,10 +113,10 @@ class ContactCard(ctk.CTkFrame):
 
     def _update_t1_buttons(self):
         if self.selected_primary == "Connected":
-            self.btn_connected.configure(fg_color="#0056b3") 
+            self.btn_connected.configure(fg_color="#1976D2") # Material Blue 700
             self.btn_not_connected.configure(fg_color=["#3B8ED0", "#1F6AA5"]) 
         elif self.selected_primary == "Not Connected":
-            self.btn_not_connected.configure(fg_color="#0056b3")
+            self.btn_not_connected.configure(fg_color="#1976D2") # Material Blue 700
             self.btn_connected.configure(fg_color=["#3B8ED0", "#1F6AA5"]) 
         else:
             self.btn_connected.configure(fg_color=["#3B8ED0", "#1F6AA5"])
@@ -217,12 +217,12 @@ class ContactCard(ctk.CTkFrame):
 
         # Create Action Buttons in place of Edit Info
         self.btn_save = ctk.CTkButton(self.info_frame_display, text="Save & Next", width=100, 
-                                      command=self._save_edits, fg_color="#2ecc71", hover_color="#27ae60")
+                                      command=self._save_edits, fg_color="#2E7D32", hover_color="#1B5E20") # Green 800/900
         self.btn_save.grid(row=0, column=2, sticky="e", padx=10, pady=2)
         self.edit_widgets.append(self.btn_save)
         
         self.btn_cancel = ctk.CTkButton(self.info_frame_display, text="Cancel", width=100, 
-                                        command=self._cancel_edits, fg_color="#e74c3c", hover_color="#c0392b")
+                                        command=self._cancel_edits, fg_color="#C62828", hover_color="#B71C1C") # Red 800/900
         self.btn_cancel.grid(row=1, column=2, sticky="e", padx=10, pady=2)
         self.edit_widgets.append(self.btn_cancel)
 

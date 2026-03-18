@@ -79,7 +79,7 @@ class CallDashboardFrame(ctk.CTkFrame):
 
         # Export Button
         self.btn_export = ctk.CTkButton(control_frame, text="Export Excel", command=self.export_to_excel,
-                                        fg_color="#198754", hover_color="#157347", width=120, height=35)
+                                        fg_color="#4CAF50", hover_color="#388E3C", width=120, height=35)
         self.btn_export.grid(row=0, column=3, sticky="e")
 
         # --- Main Scrollable Area ---
